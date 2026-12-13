@@ -86,6 +86,18 @@ object Apps {
     }
 }
 
+
+private fun android.graphics.drawable.Drawable.toBitmap(w: Int, h: Int): android.graphics.Bitmap {
+    if (this is android.graphics.drawable.BitmapDrawable && bitmap != null) {
+        return android.graphics.Bitmap.createScaledBitmap(bitmap, w, h, true)
+    }
+    val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bmp)
+    setBounds(0, 0, w, h)
+    draw(canvas)
+    return bmp
+}
+
 fun categoryName(c: Int): String = when (c) {
     android.content.pm.ApplicationInfo.CATEGORY_GAME -> "Games"
     android.content.pm.ApplicationInfo.CATEGORY_AUDIO, android.content.pm.ApplicationInfo.CATEGORY_VIDEO -> "Media"
@@ -281,14 +293,4 @@ fun toggleDock(ctx: Context, apps: List<AppEntry>, pkg: String) {
         while (cur.size > 4) cur.removeAt(0)
     }
     Cfg.put("dock", cur.joinToString(","))
-}
-
-
-private fun android.graphics.drawable.Drawable.toBitmap(w: Int, h: Int): android.graphics.Bitmap {
-    if (this is android.graphics.drawable.BitmapDrawable && bitmap != null) return android.graphics.Bitmap.createScaledBitmap(bitmap, w, h, true)
-    val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
-    val canvas = android.graphics.Canvas(bmp)
-    setBounds(0, 0, w, h)
-    draw(canvas)
-    return bmp
 }

@@ -58,7 +58,7 @@ def add(path, text):
 
 
 def kt(name, body, extra_imports=""):
-    add(SRC + name, "package " + PKG + "\n" + UI_IMPORTS + extra_imports + "\n" + body)
+    add(SRC + name, "@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)\npackage " + PKG + "\n" + UI_IMPORTS + extra_imports + "\n" + body)
 
 
 # ----------------------------------------------------------------------------------------
@@ -2128,7 +2128,7 @@ object Apps {
         return withContext(Dispatchers.IO) {
             try {
                 val d = ctx.packageManager.getApplicationIcon(pkg)
-                val bmp = androidx.core.graphics.drawable.toBitmap(d, 144, 144).asImageBitmap()
+                val bmp = d.toBitmap(144, 144).asImageBitmap()
                 cache[pkg] = bmp
                 bmp
             } catch (e: Exception) {
@@ -2136,6 +2136,18 @@ object Apps {
             }
         }
     }
+}
+
+
+private fun android.graphics.drawable.Drawable.toBitmap(w: Int, h: Int): android.graphics.Bitmap {
+    if (this is android.graphics.drawable.BitmapDrawable && bitmap != null) {
+        return android.graphics.Bitmap.createScaledBitmap(bitmap, w, h, true)
+    }
+    val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bmp)
+    setBounds(0, 0, w, h)
+    draw(canvas)
+    return bmp
 }
 
 fun categoryName(c: Int): String = when (c) {
