@@ -1,4 +1,5 @@
 package com.redmi.turbo.os
+import androidx.core.graphics.drawable.toBitmap
 
 import android.content.BroadcastReceiver
 import android.content.ClipboardManager

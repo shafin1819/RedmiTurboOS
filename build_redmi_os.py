@@ -399,6 +399,7 @@ add("app/src/main/res/drawable/ic_launcher.xml", r'''
 # ----------------------------------------------------------------------------------------
 add(SRC + "Cfg.kt", r'''
 package com.redmi.turbo.os
+import androidx.core.graphics.drawable.toBitmap
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -1293,6 +1294,7 @@ object MotionHub : android.hardware.SensorEventListener {
 # ----------------------------------------------------------------------------------------
 add(SRC + "Services.kt", r'''
 package com.redmi.turbo.os
+import androidx.core.graphics.drawable.toBitmap
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
@@ -3637,6 +3639,7 @@ private fun LabCard() {
 # ----------------------------------------------------------------------------------------
 add(SRC + "MainActivity.kt", r'''
 package com.redmi.turbo.os
+import androidx.core.graphics.drawable.toBitmap
 
 import android.content.BroadcastReceiver
 import android.content.ClipboardManager
