@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.redmi.turbo.os
 
 import android.app.Activity
@@ -97,16 +98,6 @@ fun categoryName(c: Int): String = when (c) {
 }
 
 @OptIn(ExperimentalFoundationApi::class)
-
-private fun android.graphics.drawable.Drawable.toBitmap(): android.graphics.Bitmap {
-    if (this is android.graphics.drawable.BitmapDrawable && bitmap != null) return bitmap
-    val bmp = android.graphics.Bitmap.createBitmap(intrinsicWidth.coerceAtLeast(1), intrinsicHeight.coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
-    val canvas = android.graphics.Canvas(bmp)
-    setBounds(0, 0, canvas.width, canvas.height)
-    draw(canvas)
-    return bmp
-}
-
 @Composable
 fun AppIcon(
     app: AppEntry,
@@ -290,4 +281,14 @@ fun toggleDock(ctx: Context, apps: List<AppEntry>, pkg: String) {
         while (cur.size > 4) cur.removeAt(0)
     }
     Cfg.put("dock", cur.joinToString(","))
+}
+
+
+private fun android.graphics.drawable.Drawable.toBitmap(): android.graphics.Bitmap {
+    if (this is android.graphics.drawable.BitmapDrawable && bitmap != null) return bitmap
+    val bmp = android.graphics.Bitmap.createBitmap(intrinsicWidth.coerceAtLeast(1), intrinsicHeight.coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bmp)
+    setBounds(0, 0, canvas.width, canvas.height)
+    draw(canvas)
+    return bmp
 }
