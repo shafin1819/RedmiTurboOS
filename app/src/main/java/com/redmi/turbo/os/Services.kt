@@ -347,7 +347,7 @@ class OverlayService : Service() {
             compose { IslandUi() } to lp(wrap, wrap, Gravity.TOP or Gravity.CENTER_HORIZONTAL, true, dp(Cfg.f("isl_x")), dp(Cfg.f("isl_y")))
         }
         ensure("sidebar", can && f.sidebar) {
-            compose { GameSidebar() } to lp(wrap, wrap, Gravity.START or Gravity.CENTER_VERTICAL, true)
+            compose { GameSidebar() } to lp(wrap, wrap, Gravity.START or Gravity.CENTER_VERTICAL, true, 0, 0)
         }
         ensure("cross", can && f.cross) {
             compose { CrosshairShape(Cfg.f("ch_size").dp) } to lp(wrap, wrap, Gravity.CENTER, false, dp(Cfg.f("ch_x")), dp(Cfg.f("ch_y")))

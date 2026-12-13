@@ -260,8 +260,8 @@ fun GameSidebar() {
         ) { GamePanel { open = false } }
         Box(
             Modifier
-                .width(18.dp)
-                .height(96.dp)
+                .width(24.dp)
+                .height(110.dp)
                 .clip(RoundedCornerShape(topEnd = 10.dp, bottomEnd = 10.dp))
                 .background(Crimson.copy(alpha = 0.85f))
                 .clickable { open = !open }
@@ -310,6 +310,8 @@ private fun GamePanel(onClose: () -> Unit) {
                 RText(String.format(Locale.US, "%02d:%02d", s / 60, s % 60), size = 12.sp)
                 Spacer(Modifier.width(8.dp))
             }
+            PillButton("HIDE") { onClose() }
+            Spacer(Modifier.width(4.dp))
             PillButton("EXIT") {
                 GameState.exit(ctx)
                 onClose()
