@@ -76,7 +76,7 @@ object Apps {
         return withContext(Dispatchers.IO) {
             try {
                 val d = ctx.packageManager.getApplicationIcon(pkg)
-                val bmp = androidx.core.graphics.drawable.toBitmap(d, 144, 144).asImageBitmap()
+                val bmp = d.toBitmap(144, 144).asImageBitmap()
                 cache[pkg] = bmp
                 bmp
             } catch (e: Exception) {
@@ -284,11 +284,11 @@ fun toggleDock(ctx: Context, apps: List<AppEntry>, pkg: String) {
 }
 
 
-private fun android.graphics.drawable.Drawable.toBitmap(): android.graphics.Bitmap {
-    if (this is android.graphics.drawable.BitmapDrawable && bitmap != null) return bitmap
-    val bmp = android.graphics.Bitmap.createBitmap(intrinsicWidth.coerceAtLeast(1), intrinsicHeight.coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
+private fun android.graphics.drawable.Drawable.toBitmap(w: Int, h: Int): android.graphics.Bitmap {
+    if (this is android.graphics.drawable.BitmapDrawable && bitmap != null) return android.graphics.Bitmap.createScaledBitmap(bitmap, w, h, true)
+    val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
     val canvas = android.graphics.Canvas(bmp)
-    setBounds(0, 0, canvas.width, canvas.height)
+    setBounds(0, 0, w, h)
     draw(canvas)
     return bmp
 }
