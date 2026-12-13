@@ -1,4 +1,5 @@
 package com.redmi.turbo.os
+import androidx.core.graphics.drawable.toBitmap
 
 import android.app.Activity
 import android.content.Context
