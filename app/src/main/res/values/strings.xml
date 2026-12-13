@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">REDMI OS</string>
+    <string name="a11y_description">Lets REDMI OS lock the screen, take screenshots, detect the foreground game and tap mapped trigger points.</string>
+</resources>
