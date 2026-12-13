@@ -1,15 +1,5 @@
 package com.redmi.turbo.os
 
-private fun android.graphics.drawable.Drawable.toBitmap(): android.graphics.Bitmap {
-    if (this is android.graphics.drawable.BitmapDrawable && bitmap != null) return bitmap
-    val bmp = android.graphics.Bitmap.createBitmap(intrinsicWidth.coerceAtLeast(1), intrinsicHeight.coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
-    val canvas = android.graphics.Canvas(bmp)
-    setBounds(0, 0, canvas.width, canvas.height)
-    draw(canvas)
-    return bmp
-}
-
-
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -44,6 +34,7 @@ import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.util.lerp
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.*
@@ -106,6 +97,16 @@ fun categoryName(c: Int): String = when (c) {
 }
 
 @OptIn(ExperimentalFoundationApi::class)
+
+private fun android.graphics.drawable.Drawable.toBitmap(): android.graphics.Bitmap {
+    if (this is android.graphics.drawable.BitmapDrawable && bitmap != null) return bitmap
+    val bmp = android.graphics.Bitmap.createBitmap(intrinsicWidth.coerceAtLeast(1), intrinsicHeight.coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bmp)
+    setBounds(0, 0, canvas.width, canvas.height)
+    draw(canvas)
+    return bmp
+}
+
 @Composable
 fun AppIcon(
     app: AppEntry,
