@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.util.lerp
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.*
@@ -157,6 +158,7 @@ fun Bars(active: Boolean, modifier: Modifier = Modifier) {
 }
 
 /** Dynamic Island pill. Visualizer bars are a synthetic animation (no audio capture), media title comes from MediaSession. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun IslandUi() {
     var expanded by remember { mutableStateOf(false) }

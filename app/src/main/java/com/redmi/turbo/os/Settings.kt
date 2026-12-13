@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.util.lerp
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.*

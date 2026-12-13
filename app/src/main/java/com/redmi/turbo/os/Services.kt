@@ -32,12 +32,13 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
-import androidx.lifecycle.ViewTreeLifecycleOwner
-import androidx.lifecycle.ViewTreeViewModelStoreOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
-import androidx.savedstate.ViewTreeSavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -308,9 +309,9 @@ class OverlayService : Service() {
 
     private fun compose(content: @androidx.compose.runtime.Composable () -> Unit): ComposeView {
         val v = ComposeView(this)
-        ViewTreeLifecycleOwner.set(v, owner)
-        ViewTreeViewModelStoreOwner.set(v, owner)
-        ViewTreeSavedStateRegistryOwner.set(v, owner)
+        v.setViewTreeLifecycleOwner(owner)
+        v.setViewTreeViewModelStoreOwner(owner)
+        v.setViewTreeSavedStateRegistryOwner(owner)
         v.setContent { RedmiTheme { content() } }
         return v
     }

@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.util.lerp
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.*
@@ -1325,12 +1326,13 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
-import androidx.lifecycle.ViewTreeLifecycleOwner
-import androidx.lifecycle.ViewTreeViewModelStoreOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
-import androidx.savedstate.ViewTreeSavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -1601,9 +1603,9 @@ class OverlayService : Service() {
 
     private fun compose(content: @androidx.compose.runtime.Composable () -> Unit): ComposeView {
         val v = ComposeView(this)
-        ViewTreeLifecycleOwner.set(v, owner)
-        ViewTreeViewModelStoreOwner.set(v, owner)
-        ViewTreeSavedStateRegistryOwner.set(v, owner)
+        v.setViewTreeLifecycleOwner(owner)
+        v.setViewTreeViewModelStoreOwner(owner)
+        v.setViewTreeSavedStateRegistryOwner(owner)
         v.setContent { RedmiTheme { content() } }
         return v
     }
@@ -1836,6 +1838,7 @@ fun Bars(active: Boolean, modifier: Modifier = Modifier) {
 }
 
 /** Dynamic Island pill. Visualizer bars are a synthetic animation (no audio capture), media title comes from MediaSession. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun IslandUi() {
     var expanded by remember { mutableStateOf(false) }
@@ -2144,6 +2147,7 @@ fun categoryName(c: Int): String = when (c) {
     else -> "Other"
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AppIcon(
     app: AppEntry,
@@ -2492,6 +2496,7 @@ private fun Modifier.homeGestures(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(actions: HomeActions) {
     val ctx = LocalContext.current
