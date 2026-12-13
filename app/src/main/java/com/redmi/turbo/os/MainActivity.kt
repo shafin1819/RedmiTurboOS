@@ -33,6 +33,12 @@ class MainActivity : FragmentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
         window.setBackgroundDrawable(ColorDrawable(Color.BLACK))
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            window.insetsController?.let { c ->
+                c.hide(android.view.WindowInsets.Type.navigationBars())
+                c.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
+        }
         Apps.reload(this)
 
         val filter = IntentFilter().apply {

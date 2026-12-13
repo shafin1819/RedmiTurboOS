@@ -51,14 +51,28 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+class RedmiAdminReceiver : android.app.admin.DeviceAdminReceiver()
+
 class RedmiAccessibilityService : AccessibilityService() {
 
     companion object {
         @Volatile
         var instance: RedmiAccessibilityService? = null
 
-        fun lockScreen(): Boolean =
-            instance?.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) ?: false
+        fun lockScreen(ctx: Context? = null): Boolean {
+            if (instance?.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) == true) return true
+            if (ctx != null) {
+                try {
+                    val dpm = ctx.getSystemService(android.app.admin.DevicePolicyManager::class.java)
+                    val cn = android.content.ComponentName(ctx, RedmiAdminReceiver::class.java)
+                    if (dpm.isAdminActive(cn)) {
+                        dpm.lockNow()
+                        return true
+                    }
+                } catch (_: Exception) {}
+            }
+            return false
+        }
 
         fun screenshot(): Boolean =
             instance?.performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT) ?: false

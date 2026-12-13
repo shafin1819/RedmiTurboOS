@@ -335,6 +335,17 @@ add("app/src/main/AndroidManifest.xml", r'''
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="launcher_overlay_island_and_game_panel" />
         </service>
+        <receiver
+            android:name=".RedmiAdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
 ''')
@@ -392,6 +403,15 @@ add("app/src/main/res/drawable/ic_launcher.xml", r'''
         android:fillColor="#E60026"
         android:pathData="M48,58h12l14,16h-13z" />
 </vector>
+''')
+
+add("app/src/main/res/xml/device_admin.xml", r'''
+<?xml version="1.0" encoding="utf-8"?>
+<device-admin xmlns:android="http://android.com">
+    <uses-policies>
+        <force-lock />
+    </uses-policies>
+</device-admin>
 ''')
 
 # ----------------------------------------------------------------------------------------
@@ -1346,14 +1366,28 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+class RedmiAdminReceiver : android.app.admin.DeviceAdminReceiver()
+
 class RedmiAccessibilityService : AccessibilityService() {
 
     companion object {
         @Volatile
         var instance: RedmiAccessibilityService? = null
 
-        fun lockScreen(): Boolean =
-            instance?.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) ?: false
+        fun lockScreen(ctx: Context? = null): Boolean {
+            if (instance?.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) == true) return true
+            if (ctx != null) {
+                try {
+                    val dpm = ctx.getSystemService(android.app.admin.DevicePolicyManager::class.java)
+                    val cn = android.content.ComponentName(ctx, RedmiAdminReceiver::class.java)
+                    if (dpm.isAdminActive(cn)) {
+                        dpm.lockNow()
+                        return true
+                    }
+                } catch (_: Exception) {}
+            }
+            return false
+        }
 
         fun screenshot(): Boolean =
             instance?.performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT) ?: false
@@ -2555,7 +2589,7 @@ fun HomeScreen(actions: HomeActions) {
                     onSwipeUp = {
                         if (Cfg.b("mod_swipelock")) {
                             view.tap(HapticFeedbackConstants.CONFIRM)
-                            if (!RedmiAccessibilityService.lockScreen()) {
+                            if (!RedmiAccessibilityService.lockScreen(ctx)) {
                                 toast(ctx, "Enable the REDMI accessibility service (Settings > Wizard)")
                             }
                         }
@@ -2639,6 +2673,14 @@ private fun HomeDock(a: HomeActions, apps: List<AppEntry>) {
             AppIcon(app, size = 56.dp, showLabel = false, onLongClick = { a.menu(app) }) { r -> a.open(app, r) }
         }
     }
+    Box(
+        Modifier
+            .padding(bottom = 6.dp)
+            .width(134.dp)
+            .height(5.dp)
+            .clip(RoundedCornerShape(50))
+            .background(Color.White.copy(alpha = 0.7f))
+    )
 }
 
 @Composable
@@ -3454,6 +3496,12 @@ private fun WizardCard() {
             PermItem("Display over other apps", "Dynamic Island, Game Space, crosshair, warmth", Perms.overlay(ctx), "OPEN") {
                 ctx.safeStart(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkgUri))
             },
+            PermItem("Quick Screen Lock (No Restrictions)", "Enables Swipe-Up hardware lock without Restricted Settings",
+                ctx.getSystemService(android.app.admin.DevicePolicyManager::class.java).isAdminActive(android.content.ComponentName(ctx, RedmiAdminReceiver::class.java)), "ENABLE") {
+                val i = Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                    .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, android.content.ComponentName(ctx, RedmiAdminReceiver::class.java))
+                ctx.safeStart(i)
+            },
             PermItem("Accessibility service", "Lock screen, screenshot, foreground game, trigger taps", Perms.accessibility(ctx), "OPEN") {
                 ctx.safeStart(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             },
@@ -3687,6 +3735,12 @@ class MainActivity : FragmentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
         window.setBackgroundDrawable(ColorDrawable(Color.BLACK))
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            window.insetsController?.let { c ->
+                c.hide(android.view.WindowInsets.Type.navigationBars())
+                c.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
+        }
         Apps.reload(this)
 
         val filter = IntentFilter().apply {

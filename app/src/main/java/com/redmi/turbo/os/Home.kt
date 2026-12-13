@@ -246,7 +246,7 @@ fun HomeScreen(actions: HomeActions) {
                     onSwipeUp = {
                         if (Cfg.b("mod_swipelock")) {
                             view.tap(HapticFeedbackConstants.CONFIRM)
-                            if (!RedmiAccessibilityService.lockScreen()) {
+                            if (!RedmiAccessibilityService.lockScreen(ctx)) {
                                 toast(ctx, "Enable the REDMI accessibility service (Settings > Wizard)")
                             }
                         }
@@ -330,6 +330,14 @@ private fun HomeDock(a: HomeActions, apps: List<AppEntry>) {
             AppIcon(app, size = 56.dp, showLabel = false, onLongClick = { a.menu(app) }) { r -> a.open(app, r) }
         }
     }
+    Box(
+        Modifier
+            .padding(bottom = 6.dp)
+            .width(134.dp)
+            .height(5.dp)
+            .clip(RoundedCornerShape(50))
+            .background(Color.White.copy(alpha = 0.7f))
+    )
 }
 
 @Composable

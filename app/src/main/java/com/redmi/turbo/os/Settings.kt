@@ -121,6 +121,12 @@ private fun WizardCard() {
             PermItem("Display over other apps", "Dynamic Island, Game Space, crosshair, warmth", Perms.overlay(ctx), "OPEN") {
                 ctx.safeStart(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkgUri))
             },
+            PermItem("Quick Screen Lock (No Restrictions)", "Enables Swipe-Up hardware lock without Restricted Settings",
+                ctx.getSystemService(android.app.admin.DevicePolicyManager::class.java).isAdminActive(android.content.ComponentName(ctx, RedmiAdminReceiver::class.java)), "ENABLE") {
+                val i = Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                    .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, android.content.ComponentName(ctx, RedmiAdminReceiver::class.java))
+                ctx.safeStart(i)
+            },
             PermItem("Accessibility service", "Lock screen, screenshot, foreground game, trigger taps", Perms.accessibility(ctx), "OPEN") {
                 ctx.safeStart(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             },
